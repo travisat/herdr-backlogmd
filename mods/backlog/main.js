@@ -1157,6 +1157,7 @@ export default class BacklogBoard extends View {
     const moving = this.move ?? this.drag, movingIds = moving?.ids ?? [];
     const line = () => div().h(3).mx(14).rounded(2).bg(t.accent);
     const HEAD = 32, ROW = 32, MORE = 36, MIN_ROWS = 3;
+    let need = 0; // the height every section needs at its smallest
     const sections = cols.map((col, ci) => {
       const color = this.group === "status" ? statusColor(t, this.cfg, col.key) : t.accent;
       const target = moving && moving.col === col.key;
@@ -1175,7 +1176,7 @@ export default class BacklogBoard extends View {
         .child(icon(shut ? "chevron-right" : "chevron", 12, t.muted))
         .child(this.group === "status" ? this.statusIcon(t, col.key, 14) : icon("milestone", 14, color))
         .child(div().flex_1().min_w(0).truncate().font_semibold().child(col.title)).child(pill(t, String(col.tasks.length)));
-      if (shut) return v_flex().id(`ls-${col.key}`).w_full().flex_none().child(heading);
+      if (shut) { need += HEAD; return v_flex().id(`ls-${col.key}`).w_full().flex_none().child(heading); }
 
       const rows = [];
       if (target && restCount === 0 && moving.index === 0) rows.push(line());
@@ -1195,14 +1196,21 @@ export default class BacklogBoard extends View {
         .child(this.moreButton(t, `lmore-b-${col.key}`, hidden, (_e, cx) => this.showMore(cx, col, "list"))));
       const full = HEAD + shown * ROW + (hidden > 0 ? MORE : 0) + (target ? 3 : 0);
       const least = Math.min(full, HEAD + MIN_ROWS * ROW);
+      need += least;
       const scroll = ci < SCROLLS ? this.sectionScroll[ci] : null;
       const body = v_flex().id(`lb-${col.key}`).flex_1().min_h(0).w_full().overflow_y_scrollbar()
         .when(Boolean(scroll), (el) => el.track_scroll(scroll)).children(rows);
       return v_flex().id(`ls-${col.key}`).w_full().flex_1().min_h(least).max_h(full).overflow_hidden()
         .child(heading).child(body);
     });
+    // A scroll area lays its content out at full height, so the sections go in a filler as tall as
+    // the list's measured height and never shorter than they need together: they share the pane,
+    // and only when too many are open to fit does the whole list scroll.
+    const fill = Math.max(need, this.listHeight ?? 0);
     return v_flex().id("list").flex_1().min_h(0).w_full().overflow_y_scrollbar().track_scroll(this.listScroll)
-      .children(sections.length ? sections : [div().p(20).text_color(t.muted).child("No tasks")]);
+      .on_size_change((size, cx) => { if (size.height !== this.listHeight) { this.listHeight = size.height; cx.notify(); } })
+      .child(v_flex().id("list-fill").w_full().h(fill).flex_none()
+        .children(sections.length ? sections : [div().p(20).text_color(t.muted).child("No tasks")]));
   }
 
   // One task in the list. Presses go through pressCard, as on the board: click selects,
