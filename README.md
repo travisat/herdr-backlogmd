@@ -1,4 +1,4 @@
-# herdr-backlog
+# herdr-backlogmd
 
 A [Herdr](https://herdr.dev) mod that puts a [Backlog.md](https://github.com/MrLesk/Backlog.md) Kanban board inside the Herdr app: everything `backlog board` does in the terminal, plus the drafts, docs, decisions and statistics pages of `backlog browser`, as a native panel you can click, drag and drive from the keyboard.
 
@@ -24,8 +24,8 @@ A [Herdr](https://herdr.dev) mod that puts a [Backlog.md](https://github.com/MrL
 Requires the `backlog` CLI (`npm i -g backlog.md`, or `mise use -g npm:backlog.md`).
 
 ```sh
-git clone https://github.com/travisat/herdr-backlog
-herdr-backlog/install.sh   # copies mods/backlog and mods/backlog-split into ~/.config/herdr-app/mods and checks them
+git clone https://github.com/travisat/herdr-backlogmd
+herdr-backlogmd/install.sh   # copies mods/backlog and mods/backlog-split into ~/.config/herdr-app/mods and checks them
 ```
 
 Then merge the binding from `keys.json` into `~/.config/herdr-app/keys.json`, or use the command palette: **Backlog board (toggle)**, or **Backlog board (split right)** to open the board beside the focused pane (`ctrl-alt-shift-j`).
